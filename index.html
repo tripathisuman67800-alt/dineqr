@@ -604,7 +604,10 @@
           </div>
         </div>
         <div>
-          <label id="auth-input-label" for="auth-password-input" class="block text-xs font-semibold text-stone-600 mb-1.5">PIN / Password</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label id="auth-input-label" for="auth-password-input" class="block text-xs font-semibold text-stone-600">PIN / Password</label>
+            <button id="auth-forgot-trigger-btn" type="button" class="text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline transition">Forgot Password?</button>
+          </div>
           <input id="auth-password-input" type="password" required autocomplete="off" placeholder="Enter PIN or password" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-500 tracking-widest" />
           <p id="auth-error-msg" class="hidden text-xs text-rose-600 font-medium mt-1.5">Incorrect PIN or password. Please try again.</p>
         </div>
@@ -689,6 +692,123 @@
           </button>
         </div>
       </form>
+
+      <!-- Forgot Password / PIN Recovery Form -->
+      <form id="auth-forgot-form" class="hidden p-5 space-y-3.5">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-1">
+          <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i>
+            <span id="auth-forgot-heading">Reset Password</span>
+          </div>
+          <p id="auth-forgot-desc" class="text-[11px] text-amber-800 leading-relaxed">
+            Apni identity verify karke naya password / PIN set karein.
+          </p>
+          <div id="auth-forgot-hints" class="text-[11px] text-stone-700 font-medium pt-0.5"></div>
+        </div>
+
+        <div id="auth-forgot-bio-wrap" class="hidden space-y-2">
+          <button id="auth-forgot-bio-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+            <i data-lucide="fingerprint" class="w-4 h-4"></i>
+            <span>Fingerprint se Verify Karein</span>
+          </button>
+          <p id="auth-forgot-bio-verified" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 font-semibold text-center">
+            Fingerprint verified! Ab neeche naya password / PIN daalein.
+          </p>
+        </div>
+
+        <div id="auth-forgot-verify-wrap">
+          <label id="auth-forgot-verify-label" for="auth-forgot-verify-input" class="block text-xs font-semibold text-stone-600 mb-1">Registered Phone (last 4 digits) ya Email</label>
+          <input id="auth-forgot-verify-input" type="text" autocomplete="off" placeholder="e.g. last 4 digits ya email" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-500" />
+        </div>
+
+        <div>
+          <label id="auth-forgot-new-label" for="auth-forgot-new-input" class="block text-xs font-semibold text-stone-600 mb-1">Naya Password / PIN</label>
+          <input id="auth-forgot-new-input" type="password" required minlength="4" autocomplete="new-password" placeholder="Kam se kam 4 characters" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-500 tracking-widest" />
+        </div>
+
+        <div>
+          <label for="auth-forgot-confirm-input" class="block text-xs font-semibold text-stone-600 mb-1">Confirm Naya Password / PIN</label>
+          <input id="auth-forgot-confirm-input" type="password" required minlength="4" autocomplete="new-password" placeholder="Dobara type karein" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-500 tracking-widest" />
+        </div>
+
+        <a id="auth-forgot-wa-help" href="#" target="_blank" rel="noopener" class="hidden w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Super Admin ko WhatsApp par PIN Reset Request bhejein</span>
+        </a>
+
+        <p id="auth-forgot-error-msg" class="hidden text-xs text-rose-600 font-medium"></p>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="auth-forgot-back-btn" type="button" class="px-3 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
+            Back
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
+            Reset &amp; Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- In-App Rate Us & Feedback Modal -->
+  <div id="rate-us-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-stone-200 max-h-[90vh] flex flex-col">
+      <div class="p-4 sm:p-5 bg-stone-950 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400">
+            <i data-lucide="star" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="rate-modal-title" class="font-display font-bold text-lg leading-tight">Rate Your Experience</h3>
+            <p id="rate-modal-sub" class="text-xs text-stone-400">Share your honest feedback with us</p>
+          </div>
+        </div>
+        <button id="rate-close-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+        <form id="rate-us-form" class="space-y-3.5">
+          <div class="text-center space-y-2 py-1">
+            <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Tap stars to rate</div>
+            <div id="rate-stars-row" class="flex items-center justify-center gap-2">
+              <button type="button" data-star="1" class="rate-star-btn p-1.5 text-stone-300 hover:scale-110 transition" aria-label="1 star"><i data-lucide="star" class="w-8 h-8"></i></button>
+              <button type="button" data-star="2" class="rate-star-btn p-1.5 text-stone-300 hover:scale-110 transition" aria-label="2 stars"><i data-lucide="star" class="w-8 h-8"></i></button>
+              <button type="button" data-star="3" class="rate-star-btn p-1.5 text-stone-300 hover:scale-110 transition" aria-label="3 stars"><i data-lucide="star" class="w-8 h-8"></i></button>
+              <button type="button" data-star="4" class="rate-star-btn p-1.5 text-stone-300 hover:scale-110 transition" aria-label="4 stars"><i data-lucide="star" class="w-8 h-8"></i></button>
+              <button type="button" data-star="5" class="rate-star-btn p-1.5 text-stone-300 hover:scale-110 transition" aria-label="5 stars"><i data-lucide="star" class="w-8 h-8"></i></button>
+            </div>
+            <div id="rate-star-label" class="text-xs font-bold text-amber-700 min-h-[16px]"></div>
+          </div>
+          <div>
+            <label for="rate-name-input" class="block text-xs font-semibold text-stone-600 mb-1">Aapka Naam (Optional)</label>
+            <input id="rate-name-input" type="text" maxlength="60" placeholder="e.g. Rahul, Table 04" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="rate-comment-input" class="block text-xs font-semibold text-stone-600 mb-1">Feedback / Review (Optional)</label>
+            <textarea id="rate-comment-input" rows="2" maxlength="300" placeholder="Food, taste ya service kaisi lagi?" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-amber-500 resize-none"></textarea>
+          </div>
+          <p id="rate-error-msg" class="hidden text-xs text-rose-600 font-medium">Please select at least 1 star.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-sm font-bold transition shadow-sm">
+            Submit Rating
+          </button>
+        </form>
+
+        <div id="rate-external-wrap" class="hidden pt-1">
+          <a id="rate-external-link" href="#" target="_blank" rel="noopener" class="w-full py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Google par bhi Review dein</span>
+          </a>
+        </div>
+
+        <div id="rate-recent-section" class="border-t border-stone-200 pt-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-700">Guest Ratings</span>
+            <span id="rate-avg-badge" class="text-xs font-bold text-amber-700"></span>
+          </div>
+          <div id="rate-recent-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1235,7 +1355,7 @@
             tagline: 'Multi-Cuisine Dining & Ghoroanay Bangaliana Kitchen',
             phone: '',
             specialBanner: 'Breakfast: 7:30–10:00 AM • All Day À La Carte: 11:00 AM–11:00 PM • GST Applicable',
-            reviewUrl: 'https://maps.google.com',
+            reviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJSzb84-7NHDoRwFbVeEuBdWs',
             heroImage: IMG.hero,
             isBlocked: false,
             planAmount: 799,
@@ -1518,6 +1638,12 @@
         if (typeof s.otpWebhookUrl !== 'string') s.otpWebhookUrl = '';
         if (!s.trustedDevices || typeof s.trustedDevices !== 'object') s.trustedDevices = {};
         if (!s.biometrics || typeof s.biometrics !== 'object') s.biometrics = { superadmin: null, hotels: {} };
+        if (Array.isArray(s.hotels)) {
+          const daltinH = s.hotels.find(h => h.id === 'hotel-daltin');
+          if (daltinH && (!daltinH.reviewUrl || daltinH.reviewUrl === 'https://maps.google.com' || daltinH.reviewUrl === 'https://maps.google.com/')) {
+            daltinH.reviewUrl = 'https://search.google.com/local/writereview?placeid=ChIJSzb84-7NHDoRwFbVeEuBdWs';
+          }
+        }
         s.hotels.forEach((h) => {
           if (typeof h.adminPhone !== 'string') h.adminPhone = '';
           if (typeof h.adminEmail !== 'string') h.adminEmail = '';
@@ -1987,7 +2113,7 @@
                     <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
                     <span>Menu QR</span>
                   </button>
-                  <a href="${hotel.reviewUrl}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                  <a id="customer-rate-us-btn" href="${(hotel.reviewUrl && hotel.reviewUrl !== 'https://maps.google.com' && hotel.reviewUrl !== 'https://maps.google.com/') ? escapeHtml(hotel.reviewUrl) : (hotel.id === 'hotel-daltin' ? 'https://search.google.com/local/writereview?placeid=ChIJSzb84-7NHDoRwFbVeEuBdWs' : ('https://www.google.com/search?q=' + encodeURIComponent(hotel.name + ' ' + hotel.city + ' google review')))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs font-semibold flex items-center gap-1.5 transition">
                     <i data-lucide="star" class="w-3.5 h-3.5 text-amber-300"></i>
                     <span>Rate Us</span>
                   </a>
@@ -2146,6 +2272,8 @@
         document.getElementById('customer-open-qr-btn')?.addEventListener('click', () => {
           openQuickMenuQrModal(hotel);
         });
+
+
 
         root.querySelectorAll('.diet-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2635,7 +2763,7 @@
                 </div>
                 <div class="text-left space-y-1.5">
                   <label class="block text-[11px] text-stone-400">Live Website URL:</label>
-                  <input id="qr-base-url-input" type="text" value="${(window.location.protocol.startsWith('http') ? (window.location.origin + window.location.pathname) : 'https://superadmin8448.netlify.app/')}" class="w-full px-3 py-2 rounded-xl bg-stone-800 border border-stone-700 text-xs text-stone-100 focus:outline-none focus:border-amber-400" />
+                  <input id="qr-base-url-input" type="text" value="${(window.location.protocol.startsWith('http') ? (window.location.origin + window.location.pathname) : 'https://hotelsmanuadmin.netlify.app/')}" class="w-full px-3 py-2 rounded-xl bg-stone-800 border border-stone-700 text-xs text-stone-100 focus:outline-none focus:border-amber-400" />
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <select id="standee-table-select" class="bg-stone-800 border border-stone-700 text-xs rounded-xl px-3 py-2 text-amber-300 font-semibold">
@@ -3537,7 +3665,7 @@
         const copyQrUrlBtn = document.getElementById('admin-copy-qr-url');
         if (copyQrUrlBtn) {
           copyQrUrlBtn.addEventListener('click', () => {
-            const base = (document.getElementById('qr-base-url-input')?.value || 'https://superadmin8448.netlify.app/').trim().replace(/\?.*$/, '');
+            const base = (document.getElementById('qr-base-url-input')?.value || 'https://hotelsmanuadmin.netlify.app/').trim().replace(/\?.*$/, '');
             const fullUrl = base + '?hotel=' + encodeURIComponent(hotel.id) + '&table=' + encodeURIComponent(state.tableNumber);
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(fullUrl).then(() => showToast('Menu URL copied!')).catch(() => showToast(fullUrl));
@@ -3550,7 +3678,7 @@
         const shareWaBtn = document.getElementById('admin-share-wa-qr');
         if (shareWaBtn) {
           shareWaBtn.addEventListener('click', () => {
-            const base = (document.getElementById('qr-base-url-input')?.value || 'https://superadmin8448.netlify.app/').trim().replace(/\?.*$/, '');
+            const base = (document.getElementById('qr-base-url-input')?.value || 'https://hotelsmanuadmin.netlify.app/').trim().replace(/\?.*$/, '');
             const fullUrl = base + '?hotel=' + encodeURIComponent(hotel.id) + '&table=' + encodeURIComponent(state.tableNumber);
             const msg = `Welcome to ${hotel.name}! View our live Digital Menu here: ${fullUrl}`;
             window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
@@ -5007,7 +5135,7 @@
         document.getElementById('qmq-table-label').textContent = (hotel.city || '') + ' • ' + state.tableNumber;
         const base = window.location.protocol.startsWith('http')
           ? (window.location.origin + window.location.pathname)
-          : 'https://superadmin8448.netlify.app/';
+          : 'https://hotelsmanuadmin.netlify.app/';
         const defaultUrl = base.split('?')[0] + '?hotel=' + encodeURIComponent(hotel.id) + '&table=' + encodeURIComponent(state.tableNumber) + '&qr=1';
         const urlInput = document.getElementById('qmq-url-input');
         urlInput.value = defaultUrl;
@@ -5031,9 +5159,13 @@
         const statusText = document.getElementById('auth-device-status-text');
         const passForm = document.getElementById('auth-form');
         const otpForm = document.getElementById('auth-otp-form');
+        const forgotForm = document.getElementById('auth-forgot-form');
+        const forgotTrigger = document.getElementById('auth-forgot-trigger-btn');
 
         passForm.classList.remove('hidden');
         otpForm.classList.add('hidden');
+        if (forgotForm) forgotForm.classList.add('hidden');
+        if (forgotTrigger) forgotTrigger.textContent = targetMode === 'admin' ? 'Forgot PIN?' : 'Forgot Password?';
         err.classList.add('hidden');
         input.value = '';
 
@@ -5356,7 +5488,7 @@
       });
 
       document.getElementById('qmq-url-input')?.addEventListener('input', (e) => {
-        renderQuickMenuQrCode(e.target.value.trim() || 'https://superadmin8448.netlify.app/');
+        renderQuickMenuQrCode(e.target.value.trim() || 'https://hotelsmanuadmin.netlify.app/');
       });
 
       document.getElementById('qmq-copy-btn')?.addEventListener('click', () => {
@@ -5400,6 +5532,293 @@
 
       document.getElementById('auth-otp-back-btn').addEventListener('click', () => {
         if (pendingAuthMode) openAuthModal(pendingAuthMode);
+      });
+
+      // --- Forgot Password / PIN Recovery Flow ---
+      let forgotBioVerified = false;
+
+      function openForgotPasswordStep(targetMode) {
+        const info = getAuthTargetInfo(targetMode);
+        forgotBioVerified = false;
+        document.getElementById('auth-form').classList.add('hidden');
+        document.getElementById('auth-otp-form').classList.add('hidden');
+        const forgotForm = document.getElementById('auth-forgot-form');
+        forgotForm.classList.remove('hidden');
+
+        const heading = document.getElementById('auth-forgot-heading');
+        const desc = document.getElementById('auth-forgot-desc');
+        const hints = document.getElementById('auth-forgot-hints');
+        const verifyLabel = document.getElementById('auth-forgot-verify-label');
+        const verifyInput = document.getElementById('auth-forgot-verify-input');
+        const verifyWrap = document.getElementById('auth-forgot-verify-wrap');
+        const newLabel = document.getElementById('auth-forgot-new-label');
+        const newInput = document.getElementById('auth-forgot-new-input');
+        const confirmInput = document.getElementById('auth-forgot-confirm-input');
+        const errEl = document.getElementById('auth-forgot-error-msg');
+        const bioWrap = document.getElementById('auth-forgot-bio-wrap');
+        const bioOk = document.getElementById('auth-forgot-bio-verified');
+        const waHelp = document.getElementById('auth-forgot-wa-help');
+
+        verifyInput.value = '';
+        newInput.value = '';
+        confirmInput.value = '';
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+        verifyWrap.classList.remove('hidden');
+        bioOk.classList.add('hidden');
+
+        const onMobile = isMobileDevice();
+        const bioRec = onMobile ? getBioRecord(targetMode, info.hotel.id) : null;
+        if (onMobile && bioRec && bioRec.enabled) {
+          bioWrap.classList.remove('hidden');
+        } else {
+          bioWrap.classList.add('hidden');
+        }
+
+        if (targetMode === 'superadmin') {
+          heading.textContent = 'Reset Super Admin Password';
+          desc.textContent = 'Apna registered Phone (last 4 digits), Email ID' + (state.superAdmin2faEnabled ? ', ya Google Authenticator 6-digit code' : '') + ' daal kar naya Master Password set karein.';
+          hints.innerHTML = 'Registered Phone: <strong>' + escapeHtml(maskPhone(state.superAdminPhone)) + '</strong> &bull; Email: <strong>' + escapeHtml(maskEmail(state.superAdminEmail)) + '</strong>';
+          verifyLabel.textContent = state.superAdmin2faEnabled ? 'Phone (last 4 digits) / Email / 2FA Code' : 'Registered Phone (last 4 digits) ya Email';
+          verifyInput.placeholder = 'e.g. last 4 digits ya registered email';
+          newLabel.textContent = 'Naya Master Password';
+          newInput.placeholder = 'Naya password daalein (min 4 chars)';
+          waHelp.classList.add('hidden');
+        } else {
+          heading.textContent = 'Reset ' + info.hotel.name + ' Admin PIN';
+          const hasContact = !!(info.hotel.adminPhone || info.hotel.adminEmail);
+          desc.textContent = hasContact
+            ? 'Super Admin Master Password, ya registered Phone (last 4 digits) / Email daal kar naya Admin PIN set karein.'
+            : 'Super Admin Master Password daal kar naya Hotel Admin PIN turant reset karein, ya Super Admin ko WhatsApp bhejein.';
+          hints.innerHTML = hasContact
+            ? ('Hotel Contact: <strong>' + escapeHtml(maskPhone(info.hotel.adminPhone)) + '</strong> &bull; <strong>' + escapeHtml(maskEmail(info.hotel.adminEmail)) + '</strong>')
+            : 'Hotel Admin recovery phone/email set nahi hai — Super Admin Password se reset kar sakte hain.';
+          verifyLabel.textContent = hasContact ? 'Super Admin Password / Phone (last 4) / Email' : 'Super Admin Master Password';
+          verifyInput.placeholder = hasContact ? 'Super Admin password ya last 4 digits / email' : 'Super Admin master password daalein';
+          newLabel.textContent = 'Naya Hotel Admin PIN';
+          newInput.placeholder = 'e.g. 4-digit PIN (1234)';
+
+          const saDigits = String(state.superAdminPhone || '').replace(/\D/g, '');
+          if (saDigits) {
+            const msg = 'Hello Super Admin, please reset Hotel Admin PIN for ' + info.hotel.name + ' (' + info.hotel.city + ').';
+            waHelp.href = 'https://wa.me/' + saDigits + '?text=' + encodeURIComponent(msg);
+            waHelp.classList.remove('hidden');
+          } else {
+            waHelp.classList.add('hidden');
+          }
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('auth-forgot-trigger-btn')?.addEventListener('click', () => {
+        if (pendingAuthMode) openForgotPasswordStep(pendingAuthMode);
+      });
+
+      document.getElementById('auth-forgot-back-btn')?.addEventListener('click', () => {
+        if (pendingAuthMode) openAuthModal(pendingAuthMode);
+      });
+
+      document.getElementById('auth-forgot-bio-btn')?.addEventListener('click', async () => {
+        if (!pendingAuthMode) return;
+        const info = getAuthTargetInfo(pendingAuthMode);
+        const errEl = document.getElementById('auth-forgot-error-msg');
+        errEl.classList.add('hidden');
+        const res = await verifyBiometricForAccount(pendingAuthMode, info.hotel.id);
+        if (res.ok) {
+          forgotBioVerified = true;
+          document.getElementById('auth-forgot-bio-verified').classList.remove('hidden');
+          document.getElementById('auth-forgot-verify-wrap').classList.add('hidden');
+          document.getElementById('auth-forgot-new-input').focus();
+          showToast('Fingerprint verified! Ab naya password / PIN daalein.');
+        } else {
+          errEl.textContent = 'Fingerprint match nahi hua — neeche manual verification use karein.';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('auth-forgot-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!pendingAuthMode) return;
+        const info = getAuthTargetInfo(pendingAuthMode);
+        const errEl = document.getElementById('auth-forgot-error-msg');
+        errEl.classList.add('hidden');
+
+        const verifyRaw = (document.getElementById('auth-forgot-verify-input').value || '').trim();
+        const newVal = (document.getElementById('auth-forgot-new-input').value || '').trim();
+        const confirmVal = (document.getElementById('auth-forgot-confirm-input').value || '').trim();
+
+        if (newVal.length < 4) {
+          errEl.textContent = 'Naya password / PIN kam se kam 4 characters ka hona chahiye.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (newVal !== confirmVal) {
+          errEl.textContent = 'Dono password / PIN match nahi ho rahe. Dobara check karein.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        let verified = forgotBioVerified;
+        if (!verified) {
+          const vDigits = verifyRaw.replace(/\D/g, '');
+          const vLower = verifyRaw.toLowerCase();
+          if (pendingAuthMode === 'superadmin') {
+            const saPhoneDigits = String(state.superAdminPhone || '').replace(/\D/g, '');
+            const saEmail = String(state.superAdminEmail || '').trim().toLowerCase();
+            if (saPhoneDigits && vDigits.length >= 4 && (vDigits === saPhoneDigits || vDigits === saPhoneDigits.slice(-4) || vDigits === saPhoneDigits.slice(-10))) {
+              verified = true;
+            } else if (saEmail && vLower === saEmail) {
+              verified = true;
+            } else if (state.superAdmin2faEnabled && state.superAdminTotpSecret && /^\d{6}$/.test(vDigits) && verifyTotp(state.superAdminTotpSecret, vDigits)) {
+              verified = true;
+            }
+          } else {
+            const hPhoneDigits = String(info.hotel.adminPhone || '').replace(/\D/g, '');
+            const hEmail = String(info.hotel.adminEmail || '').trim().toLowerCase();
+            if (verifyRaw === (state.superAdminPassword || 'admin2026')) {
+              verified = true;
+            } else if (hPhoneDigits && vDigits.length >= 4 && (vDigits === hPhoneDigits || vDigits === hPhoneDigits.slice(-4) || vDigits === hPhoneDigits.slice(-10))) {
+              verified = true;
+            } else if (hEmail && vLower === hEmail) {
+              verified = true;
+            } else if (info.hotel.totpEnabled && info.hotel.totpSecret && /^\d{6}$/.test(vDigits) && verifyTotp(info.hotel.totpSecret, vDigits)) {
+              verified = true;
+            }
+          }
+        }
+
+        if (!verified) {
+          errEl.textContent = pendingAuthMode === 'superadmin'
+            ? 'Verification fail — sahi registered Phone (last 4 digits) ya Email daalein.'
+            : 'Verification fail — sahi Super Admin Password ya Hotel contact daalein.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (pendingAuthMode === 'superadmin') {
+          state.superAdminPassword = newVal;
+          saveState();
+          completeAuthUnlock('superadmin', false);
+          showToast('Super Admin Master Password reset ho gaya!');
+        } else {
+          info.hotel.adminPin = newVal;
+          saveState();
+          completeAuthUnlock('admin', false);
+          showToast(info.hotel.name + ' Admin PIN reset ho gaya!');
+        }
+      });
+
+      // --- In-App Rate Us & Feedback Modal ---
+      let activeRateHotelId = null;
+      let selectedRateStars = 0;
+      const STAR_LABELS = ['', '1★ Poor', '2★ Fair', '3★ Good', '4★ Very Good', '5★ Excellent!'];
+
+      function paintRateStars(count) {
+        selectedRateStars = count;
+        document.querySelectorAll('#rate-stars-row .rate-star-btn').forEach(btn => {
+          const val = Number(btn.dataset.star);
+          const svg = btn.querySelector('svg');
+          if (val <= count) {
+            btn.classList.remove('text-stone-300');
+            btn.classList.add('text-amber-400');
+            if (svg) svg.setAttribute('fill', 'currentColor');
+          } else {
+            btn.classList.add('text-stone-300');
+            btn.classList.remove('text-amber-400');
+            if (svg) svg.setAttribute('fill', 'none');
+          }
+        });
+        const lbl = document.getElementById('rate-star-label');
+        if (lbl) lbl.textContent = STAR_LABELS[count] || '';
+      }
+
+      function renderRateRecentList(hotel) {
+        const reviews = Array.isArray(hotel.reviews) ? hotel.reviews : [];
+        const avgBadge = document.getElementById('rate-avg-badge');
+        const listEl = document.getElementById('rate-recent-list');
+        if (!reviews.length) {
+          avgBadge.textContent = 'No ratings yet';
+          listEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-2">Be the first guest to rate ' + escapeHtml(hotel.name) + '!</p>';
+          return;
+        }
+        const avg = (reviews.reduce((a, r) => a + Number(r.stars || 0), 0) / reviews.length).toFixed(1);
+        avgBadge.textContent = avg + ' ★ (' + reviews.length + (reviews.length === 1 ? ' rating)' : ' ratings)');
+        listEl.innerHTML = reviews.slice(0, 10).map(r => {
+          const starsTxt = '★'.repeat(Math.max(1, Math.min(5, Number(r.stars || 5)))) + '☆'.repeat(Math.max(0, 5 - Number(r.stars || 5)));
+          return '<div class="rounded-xl bg-stone-50 border border-stone-200 p-2.5 text-xs">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-bold text-stone-800">' + escapeHtml(r.name || 'Guest') + '</span>' +
+              '<span class="text-amber-500 font-bold tracking-tight">' + starsTxt + '</span>' +
+            '</div>' +
+            (r.comment ? '<p class="text-stone-600 mt-1 leading-relaxed">' + escapeHtml(r.comment) + '</p>' : '') +
+            '<div class="text-[10px] text-stone-400 mt-1">' + escapeHtml(r.date || '') + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openRateUsModal(hotel) {
+        activeRateHotelId = hotel.id;
+        document.getElementById('rate-modal-title').textContent = 'Rate ' + hotel.name;
+        document.getElementById('rate-modal-sub').textContent = hotel.city + ' • Your feedback matters';
+        document.getElementById('rate-name-input').value = '';
+        document.getElementById('rate-comment-input').value = '';
+        document.getElementById('rate-error-msg').classList.add('hidden');
+
+        const extWrap = document.getElementById('rate-external-wrap');
+        const extLink = document.getElementById('rate-external-link');
+        const rUrl = (hotel.reviewUrl || '').trim();
+        if (rUrl && rUrl !== 'https://maps.google.com' && rUrl !== 'https://maps.google.com/') {
+          extLink.href = rUrl;
+          extWrap.classList.remove('hidden');
+        } else {
+          extWrap.classList.add('hidden');
+        }
+
+        renderRateRecentList(hotel);
+        const modal = document.getElementById('rate-us-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+        paintRateStars(0);
+      }
+
+      function closeRateUsModal() {
+        const modal = document.getElementById('rate-us-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('rate-close-btn')?.addEventListener('click', closeRateUsModal);
+      document.getElementById('rate-us-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'rate-us-modal') closeRateUsModal();
+      });
+      document.querySelectorAll('#rate-stars-row .rate-star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('rate-error-msg').classList.add('hidden');
+          paintRateStars(Number(btn.dataset.star));
+        });
+      });
+      document.getElementById('rate-us-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('rate-error-msg');
+        if (!selectedRateStars) {
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        const hotel = state.hotels.find(h => h.id === activeRateHotelId) || getSelectedHotel();
+        if (!Array.isArray(hotel.reviews)) hotel.reviews = [];
+        const guestName = (document.getElementById('rate-name-input').value || '').trim() || 'Guest';
+        const comment = (document.getElementById('rate-comment-input').value || '').trim();
+        const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        hotel.reviews.unshift({ stars: selectedRateStars, name: guestName, comment, date: today });
+        saveState();
+        renderRateRecentList(hotel);
+        document.getElementById('rate-name-input').value = '';
+        document.getElementById('rate-comment-input').value = '';
+        paintRateStars(0);
+        render();
+        showToast('Thank you for rating ' + hotel.name + '!');
       });
 
       document.getElementById('auth-form').addEventListener('submit', async (e) => {
