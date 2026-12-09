@@ -262,7 +262,7 @@
   <script type="module">
     import {
       auth, db, SUPER_ADMIN_EMAIL, CATEGORIES,
-      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, inMemoryPersistence,
       doc, getDoc, setDoc, updateDoc, collection, getDocs, onSnapshot, query, where, escHtml
     } from "./firebase-init.js";
 
@@ -601,6 +601,9 @@
     });
 
     el("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    await setPersistence(auth, inMemoryPersistence);
+    await signOut(auth);
 
     onAuthStateChanged(auth, async (user) => {
       refreshBioUi();

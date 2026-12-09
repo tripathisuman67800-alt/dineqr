@@ -164,7 +164,7 @@
   <script type="module">
     import {
       auth, db, SUPER_ADMIN_EMAIL, IMG_PRESETS,
-      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, inMemoryPersistence,
       doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, escHtml, slugify
     } from "./firebase-init.js";
     import { SEED_HOTELS } from "./seed-data.js";
@@ -450,6 +450,9 @@
     });
 
     el("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    await setPersistence(auth, inMemoryPersistence);
+    await signOut(auth);
 
     onAuthStateChanged(auth, async (user) => {
       refreshBioUi();
