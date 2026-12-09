@@ -34,8 +34,16 @@
         </div>
         <p id="authError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5"></p>
         <p id="authSuccess" class="hidden text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5"></p>
+        <label class="flex items-center gap-2 text-xs text-slate-300"><input id="enableBioOnLogin" type="checkbox" class="rounded" /><span>Is phone par Fingerprint Login chalu karein</span></label>
         <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Sign In</button>
       </form>
+
+      <div id="bioLoginWrap" class="hidden pt-1">
+        <button id="bioLoginBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm inline-flex items-center justify-center gap-2">
+          <i data-lucide="fingerprint" class="w-5 h-5"></i> Fingerprint / Biometric se Login
+        </button>
+      </div>
+
 
       <div class="flex items-center justify-between text-xs pt-1">
         <button id="forgotBtn" type="button" class="text-amber-400 hover:underline">Forgot Password?</button>
@@ -61,6 +69,7 @@
         <a id="viewLiveMenuBtn" href="index.html" target="_blank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white inline-flex items-center gap-1.5">
           <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i> Live Menu
         </a>
+        <button id="toggleBioBtn" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5"></i> <span id="toggleBioLabel">Enable Fingerprint</span></button>
         <button id="logoutBtn" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300">Logout</button>
       </div>
     </header>
@@ -258,6 +267,74 @@
     } from "./firebase-init.js";
 
     const el = (id) => document.getElementById(id);
+
+    // Real Hardware Biometric / Fingerprint (WebAuthn) Helper
+    const BIO_KEY = (scope) => `dineqr_bio_${scope}`;
+
+    function bufToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr.buffer;
+    }
+
+    async function registerBiometric(scope, email, pass) {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        throw new Error("Biometric sensor is not supported on this browser.");
+      }
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const userId = new TextEncoder().encode(email);
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "DineQR SaaS", id: window.location.hostname },
+          user: { id: userId, name: email, displayName: email },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+          timeout: 60000
+        }
+      });
+      if (!cred) throw new Error("Fingerprint setup cancelled.");
+      const payload = {
+        credId: bufToB64(cred.rawId),
+        email,
+        pass: btoa(unescape(encodeURIComponent(pass || "")))
+      };
+      localStorage.setItem(BIO_KEY(scope), JSON.stringify(payload));
+      return true;
+    }
+
+    async function verifyBiometric(scope) {
+      const raw = localStorage.getItem(BIO_KEY(scope));
+      if (!raw) throw new Error("Fingerprint is not enabled on this phone yet. Sign in with password first.");
+      const saved = JSON.parse(raw);
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{ type: "public-key", id: b64ToBuf(saved.credId) }],
+          userVerification: "required",
+          timeout: 60000
+        }
+      });
+      if (!assertion) throw new Error("Fingerprint verification failed.");
+      return {
+        email: saved.email,
+        pass: saved.pass ? decodeURIComponent(escape(atob(saved.pass))) : ""
+      };
+    }
+
+    function hasBiometric(scope) {
+      return !!localStorage.getItem(BIO_KEY(scope));
+    }
+
+    function disableBiometric(scope) {
+      localStorage.removeItem(BIO_KEY(scope));
+    }
+
     const params = new URLSearchParams(window.location.search);
     let currentHotelId = params.get("hotel") || "";
     let currentHotel = null;
@@ -494,7 +571,13 @@
     el("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        await signInWithEmailAndPassword(auth, el("loginEmail").value.trim(), el("loginPassword").value);
+        const _em = el("loginEmail").value.trim();
+        const _pw = el("loginPassword").value;
+        await signInWithEmailAndPassword(auth, _em, _pw);
+        sessionStorage.setItem("dineqr_last_pw", _pw);
+        if (el("enableBioOnLogin")?.checked) {
+          try { await registerBiometric('hotel_admin', _em, _pw); } catch (be) { console.warn(be); }
+        }
       } catch (err) { showAuthMsg(err.message, true); }
     });
 
@@ -520,6 +603,7 @@
     el("logoutBtn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, async (user) => {
+      refreshBioUi();
       currentUser = user;
       if (!user) {
         if (unsubHotel) unsubHotel();
@@ -575,6 +659,44 @@
       el("adminApp").classList.remove("hidden");
       subscribeHotel(assignedHotelId);
     });
+
+    
+    function refreshBioUi() {
+      const active = hasBiometric('hotel_admin');
+      el("bioLoginWrap")?.classList.toggle("hidden", !active);
+      if (el("toggleBioLabel")) el("toggleBioLabel").textContent = active ? "Fingerprint ON (Disable)" : "Enable Fingerprint";
+    }
+
+    el("bioLoginBtn")?.addEventListener("click", async () => {
+      try {
+        const creds = await verifyBiometric('hotel_admin');
+        await signInWithEmailAndPassword(auth, creds.email, creds.pass);
+      } catch (err) {
+        showAuthMsg(err.message || "Fingerprint login failed.", true);
+      }
+    });
+
+    el("toggleBioBtn")?.addEventListener("click", async () => {
+      if (hasBiometric('hotel_admin')) {
+        disableBiometric('hotel_admin');
+        refreshBioUi();
+        toast("Fingerprint disabled on this phone.");
+      } else {
+        const em = auth.currentUser?.email || el("loginEmail").value.trim();
+        let pw = sessionStorage.getItem("dineqr_last_pw") || "";
+        if (!pw) pw = prompt("Confirm your login password once to link Fingerprint:");
+        if (!pw) return;
+        try {
+          await registerBiometric('hotel_admin', em, pw);
+          refreshBioUi();
+          toast("Fingerprint enabled! Next time 1-tap se login hoga.");
+        } catch (err) {
+          toast(err.message || "Fingerprint setup failed.", true);
+        }
+      }
+    });
+
+    refreshBioUi();
 
     lucide.createIcons();
   </script>
