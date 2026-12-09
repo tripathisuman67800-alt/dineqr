@@ -316,7 +316,7 @@
             <button data-block="${escHtml(h.id)}" class="py-2 px-2.5 rounded-xl text-xs font-bold ${h.isBlocked ? "bg-emerald-500 text-slate-950" : "bg-red-500/20 text-red-300 border border-red-500/40"}">
               ${h.isBlocked ? "Unblock QR" : "Block QR"}
             </button>
-            <a href="admin.html?hotel=${encodeURIComponent(h.id)}" target="_blank" class="py-2 px-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold text-center">Manage Admin</a>
+            <button data-manage="${escHtml(h.id)}" class="py-2 px-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold text-center">Manage Admin</button>
             <a href="index.html?hotel=${encodeURIComponent(h.id)}" target="_blank" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold text-center">Customer QR</a>
             <button data-edit="${escHtml(h.id)}" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Edit / Billing</button>
           </div>
@@ -326,6 +326,7 @@
 
       el("hotelsList").querySelectorAll("[data-block]").forEach((b) => b.addEventListener("click", () => toggleBlock(b.dataset.block)));
       el("hotelsList").querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openHotelModal(b.dataset.edit)));
+      el("hotelsList").querySelectorAll("[data-manage]").forEach((b) => b.addEventListener("click", () => openManageAdmin(b.dataset.manage)));
       lucide.createIcons();
     }
 
@@ -336,6 +337,19 @@
         await updateDoc(doc(db, "hotels", hid), { isBlocked: !h.isBlocked });
         toast(!h.isBlocked ? `${h.name} QR BLOCKED live across all phones!` : `${h.name} QR UNBLOCKED live!`);
       } catch (err) { toast(err.message, true); }
+    }
+
+    
+    function openManageAdmin(hid) {
+      const pw = sessionStorage.getItem("dineqr_last_pw") || "";
+      if (pw && auth.currentUser?.email) {
+        localStorage.setItem("dineqr_sa_handoff", JSON.stringify({
+          email: auth.currentUser.email,
+          pass: pw,
+          ts: Date.now()
+        }));
+      }
+      window.open(`admin.html?hotel=${encodeURIComponent(hid)}&sa=1`, "_blank");
     }
 
     function openHotelModal(hid = null) {
@@ -496,6 +510,7 @@
       try {
         const creds = await verifyBiometric('super_admin');
         await signInWithEmailAndPassword(auth, creds.email, creds.pass);
+        sessionStorage.setItem("dineqr_last_pw", creds.pass);
       } catch (err) {
         showAuthMsg(err.message || "Fingerprint login failed.", true);
       }

@@ -605,8 +605,26 @@
     await setPersistence(auth, inMemoryPersistence);
     await signOut(auth);
 
+    // One-time 15-second seamless Super Admin handoff (no password/biometric needed)
+    let saHandoffCreds = null;
+    if (params.get("sa") === "1") {
+      try {
+        const rawH = localStorage.getItem("dineqr_sa_handoff");
+        localStorage.removeItem("dineqr_sa_handoff");
+        if (rawH) {
+          const parsed = JSON.parse(rawH);
+          if (parsed && parsed.email && parsed.pass && (Date.now() - parsed.ts) < 20000) {
+            saHandoffCreds = parsed;
+          }
+        }
+      } catch {}
+    }
+
     onAuthStateChanged(auth, async (user) => {
       refreshBioUi();
+    if (saHandoffCreds) {
+      signInWithEmailAndPassword(auth, saHandoffCreds.email, saHandoffCreds.pass).catch((e) => console.warn(e));
+    }
       currentUser = user;
       if (!user) {
         if (unsubHotel) unsubHotel();
