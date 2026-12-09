@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin — DineQR SaaS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { background: #0b0f17; color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Super Admin Auth Screen -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-amber-500/30 rounded-3xl p-6 space-y-5 shadow-2xl">
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-white">Super Admin Control</h1>
+        <p class="text-xs text-slate-400 mt-1">Firebase-secured master login</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-300 font-medium">Super Admin Email</label>
+          <input id="saEmail" type="email" required value="tripathisuman67800@gmail.com" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-300 font-medium">Password</label>
+          <input id="saPass" type="password" required placeholder="••••••••" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <p id="authError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5"></p>
+        <p id="authSuccess" class="hidden text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Sign In</button>
+      </form>
+
+      <div class="flex items-center justify-between text-xs pt-1">
+        <button id="forgotBtn" type="button" class="text-amber-400 hover:underline">Forgot Password?</button>
+        <button id="firstSetupBtn" type="button" class="text-slate-300 hover:underline">First-time Account Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Super Admin Dashboard -->
+  <div id="saApp" class="hidden max-w-5xl mx-auto p-4 pb-20 space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-amber-500/25 rounded-2xl p-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase">Super Admin</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">FIREBASE LIVE</span>
+        </div>
+        <h1 class="text-lg font-extrabold text-white mt-1">DineQR SaaS Master Control</h1>
+        <p id="saUserEmail" class="text-xs text-slate-400"></p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="seedBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i> Seed Daltin (111) + Demo
+        </button>
+        <button id="newHotelBtn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Onboard Hotel
+        </button>
+        <button id="logoutBtn" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300">Logout</button>
+      </div>
+    </header>
+
+    <!-- 4 Clickable KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <button data-filter="all" class="kpi-btn text-left bg-slate-900 hover:border-amber-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Total Client Hotels</p>
+        <p id="kpiHotels" class="text-2xl font-extrabold text-white mt-1">0</p>
+      </button>
+      <button data-filter="blocked" class="kpi-btn text-left bg-slate-900 hover:border-red-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Active / Blocked</p>
+        <p id="kpiStatus" class="text-2xl font-extrabold text-emerald-400 mt-1">0 / 0</p>
+      </button>
+      <button data-filter="overdue" class="kpi-btn text-left bg-slate-900 hover:border-amber-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Active Monthly MRR</p>
+        <p id="kpiMrr" class="text-2xl font-extrabold text-amber-400 mt-1">₹0</p>
+      </button>
+      <button data-filter="active" class="kpi-btn text-left bg-slate-900 hover:border-sky-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Network QR Scans</p>
+        <p id="kpiScans" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+      </button>
+    </section>
+
+    <!-- Filter Bar -->
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex gap-2 flex-wrap">
+        <button data-filter="all" class="flt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">All</button>
+        <button data-filter="active" class="flt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">Active</button>
+        <button data-filter="blocked" class="flt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">Blocked</button>
+        <button data-filter="overdue" class="flt-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">Overdue</button>
+      </div>
+      <p id="syncHint" class="text-xs text-slate-400">Live Firestore sync active</p>
+    </div>
+
+    <!-- Hotels Grid -->
+    <section id="hotelsList" class="grid md:grid-cols-2 gap-4"></section>
+  </div>
+
+  <!-- Onboard / Edit Hotel Modal -->
+  <div id="hotelModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="hmTitle" class="text-base font-bold text-white">Onboard New Hotel</h3>
+        <button id="closeHm" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="hotelForm" class="space-y-3">
+        <input id="hfId" type="hidden" />
+        <div>
+          <label class="text-xs text-slate-400">Hotel Name *</label>
+          <input id="hfName" type="text" required placeholder="e.g. Sea Breeze Resort" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-slate-400">City</label>
+            <input id="hfCity" type="text" placeholder="Digha, WB" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Owner Phone</label>
+            <input id="hfPhone" type="tel" placeholder="+91..." class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Hotel Owner Login Email (for admin.html)</label>
+          <input id="hfOwnerEmail" type="email" placeholder="owner@hotel.com" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">Plan (₹/mo)</label>
+            <input id="hfPlan" type="number" value="799" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Due Date</label>
+            <input id="hfDue" type="date" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Payment</label>
+            <select id="hfPayStatus" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+              <option value="Paid">Paid</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Save Hotel to Cloud</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-xl"></div>
+
+  <script type="module">
+    import {
+      auth, db, SUPER_ADMIN_EMAIL, IMG_PRESETS,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged,
+      doc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, escHtml, slugify
+    } from "./firebase-init.js";
+    import { SEED_HOTELS } from "./seed-data.js";
+
+    const el = (id) => document.getElementById(id);
+    let hotels = [];
+    let activeFilter = "all";
+    let unsub = null;
+
+    function toast(msg, isError = false) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl ${isError ? "bg-red-500 text-white" : "bg-emerald-500 text-slate-950"}`;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function showAuthMsg(msg, isError = true) {
+      el("authError").classList.toggle("hidden", !isError);
+      el("authSuccess").classList.toggle("hidden", isError);
+      (isError ? el("authError") : el("authSuccess")).textContent = msg;
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      document.querySelectorAll(".flt-btn").forEach((b) => {
+        const active = b.dataset.filter === f;
+        b.className = `flt-btn px-3 py-1.5 rounded-lg text-xs font-bold ${active ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800"}`;
+      });
+      renderHotels();
+    }
+
+    document.querySelectorAll(".flt-btn, .kpi-btn").forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter)));
+
+    function renderHotels() {
+      const activeCount = hotels.filter((h) => !h.isBlocked).length;
+      const blockedCount = hotels.length - activeCount;
+      const mrr = hotels.filter((h) => !h.isBlocked).reduce((s, h) => s + (Number(h.planAmount) || 0), 0);
+      const scans = hotels.reduce((s, h) => s + (Number(h.scans) || 0), 0);
+
+      el("kpiHotels").textContent = hotels.length;
+      el("kpiStatus").textContent = `${activeCount} / ${blockedCount}`;
+      el("kpiMrr").textContent = `₹${mrr.toLocaleString("en-IN")}`;
+      el("kpiScans").textContent = scans.toLocaleString("en-IN");
+
+      const list = hotels.filter((h) => {
+        if (activeFilter === "active") return !h.isBlocked;
+        if (activeFilter === "blocked") return !!h.isBlocked;
+        if (activeFilter === "overdue") return h.paymentStatus === "Overdue";
+        return true;
+      });
+
+      if (list.length === 0) {
+        el("hotelsList").innerHTML = `<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-3">
+          <p class="text-sm text-slate-300 font-semibold">${hotels.length === 0 ? "Firestore database is empty right now." : "No hotels match this filter."}</p>
+          ${hotels.length === 0 ? '<p class="text-xs text-slate-400">Tap <strong>Seed Daltin (111) + Demo</strong> above to publish Hotel Daltin (111 dishes) and Kesar Kitchen demo in 1 click!</p>' : ""}
+        </div>`;
+        return;
+      }
+
+      el("hotelsList").innerHTML = list.map((h) => {
+        const waMsg = encodeURIComponent(`Namaste ${h.name} team, aapka DineQR monthly plan (₹${h.planAmount || 799}) due hai (Due: ${h.dueDate || "soon"}). Please clear payment to keep your Digital QR Menu active.`);
+        const waUrl = h.phone ? `https://wa.me/${h.phone.replace(/[^0-9]/g, "")}?text=${waMsg}` : "";
+        return `<article class="bg-slate-900 border ${h.isBlocked ? "border-red-500/40" : "border-slate-800"} rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-white">${escHtml(h.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.isBlocked ? "bg-red-500/20 text-red-300" : "bg-emerald-500/20 text-emerald-300"}">${h.isBlocked ? "BLOCKED" : "ACTIVE"}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${escHtml(h.city || "")} • ${(h.dishes || []).length} dishes • ${h.scans || 0} scans</p>
+              <p class="text-[11px] text-slate-400 mt-1">Owner Login: <span class="text-slate-200">${escHtml(h.ownerEmail || "Not assigned yet")}</span></p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold text-amber-400">₹${h.planAmount || 0}/mo</p>
+              <span class="text-[10px] font-bold ${h.paymentStatus === "Overdue" ? "text-red-400" : "text-emerald-400"}">${escHtml(h.paymentStatus || "Paid")} ${h.dueDate ? "• " + escHtml(h.dueDate) : ""}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <button data-block="${escHtml(h.id)}" class="py-2 px-2.5 rounded-xl text-xs font-bold ${h.isBlocked ? "bg-emerald-500 text-slate-950" : "bg-red-500/20 text-red-300 border border-red-500/40"}">
+              ${h.isBlocked ? "Unblock QR" : "Block QR"}
+            </button>
+            <a href="admin.html?hotel=${encodeURIComponent(h.id)}" target="_blank" class="py-2 px-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold text-center">Manage Admin</a>
+            <a href="index.html?hotel=${encodeURIComponent(h.id)}" target="_blank" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold text-center">Customer QR</a>
+            <button data-edit="${escHtml(h.id)}" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Edit / Billing</button>
+          </div>
+          ${waUrl ? `<a href="${waUrl}" target="_blank" class="block w-full py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold text-center">Send WhatsApp Payment Reminder</a>` : ""}
+        </article>`;
+      }).join("");
+
+      el("hotelsList").querySelectorAll("[data-block]").forEach((b) => b.addEventListener("click", () => toggleBlock(b.dataset.block)));
+      el("hotelsList").querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openHotelModal(b.dataset.edit)));
+      lucide.createIcons();
+    }
+
+    async function toggleBlock(hid) {
+      const h = hotels.find((x) => x.id === hid);
+      if (!h) return;
+      try {
+        await updateDoc(doc(db, "hotels", hid), { isBlocked: !h.isBlocked });
+        toast(!h.isBlocked ? `${h.name} QR BLOCKED live across all phones!` : `${h.name} QR UNBLOCKED live!`);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function openHotelModal(hid = null) {
+      const h = hid ? hotels.find((x) => x.id === hid) : null;
+      el("hmTitle").textContent = h ? `Edit ${h.name}` : "Onboard New Hotel";
+      el("hfId").value = h ? h.id : "";
+      el("hfName").value = h ? h.name : "";
+      el("hfCity").value = h ? (h.city || "") : "";
+      el("hfPhone").value = h ? (h.phone || "") : "";
+      el("hfOwnerEmail").value = h ? (h.ownerEmail || "") : "";
+      el("hfPlan").value = h ? (h.planAmount || 799) : 799;
+      el("hfDue").value = h ? (h.dueDate || "") : "";
+      el("hfPayStatus").value = h ? (h.paymentStatus || "Paid") : "Paid";
+      el("hotelModal").classList.remove("hidden");
+    }
+
+    el("newHotelBtn").addEventListener("click", () => openHotelModal(null));
+    el("closeHm").addEventListener("click", () => el("hotelModal").classList.add("hidden"));
+
+    el("hotelForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const existingId = el("hfId").value;
+      const name = el("hfName").value.trim();
+      const id = existingId || slugify(name);
+      const ownerEmail = el("hfOwnerEmail").value.trim().toLowerCase();
+
+      try {
+        if (existingId) {
+          await updateDoc(doc(db, "hotels", existingId), {
+            name,
+            city: el("hfCity").value.trim(),
+            phone: el("hfPhone").value.trim(),
+            ownerEmail,
+            planAmount: Number(el("hfPlan").value) || 0,
+            dueDate: el("hfDue").value,
+            paymentStatus: el("hfPayStatus").value
+          });
+          toast("Hotel updated live!");
+        } else {
+          await setDoc(doc(db, "hotels", id), {
+            name,
+            city: el("hfCity").value.trim(),
+            tagline: "Freshly Prepared Dining Menu",
+            phone: el("hfPhone").value.trim(),
+            ownerEmail,
+            specialBanner: "Welcome! Browse our digital menu and order with our dining staff.",
+            reviewUrl: `https://www.google.com/search?q=${encodeURIComponent(name + " " + el("hfCity").value.trim() + " reviews")}`,
+            heroImage: IMG_PRESETS.hero,
+            isBlocked: false,
+            planAmount: Number(el("hfPlan").value) || 799,
+            dueDate: el("hfDue").value || "2027-01-15",
+            paymentStatus: el("hfPayStatus").value,
+            scans: 0,
+            dishes: SEED_HOTELS[1].dishes
+          });
+          toast(`${name} onboarded live!`);
+        }
+        el("hotelModal").classList.add("hidden");
+      } catch (err) { toast(err.message, true); }
+    });
+
+    el("seedBtn").addEventListener("click", async () => {
+      if (!confirm("Upload Hotel Daltin (111 dishes) + Kesar Kitchen Demo into Firestore?")) return;
+      try {
+        for (const h of SEED_HOTELS) {
+          const { id, ...data } = h;
+          await setDoc(doc(db, "hotels", id), data, { merge: true });
+        }
+        toast("Hotel Daltin (111 dishes) & Kesar Kitchen Demo published live!");
+      } catch (err) { toast(err.message, true); }
+    });
+
+    // Auth
+    el("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, el("saEmail").value.trim(), el("saPass").value);
+      } catch (err) { showAuthMsg(err.message, true); }
+    });
+
+    el("firstSetupBtn").addEventListener("click", async () => {
+      const email = el("saEmail").value.trim().toLowerCase();
+      const pass = el("saPass").value;
+      if (email !== SUPER_ADMIN_EMAIL.toLowerCase()) {
+        showAuthMsg(`Only ${SUPER_ADMIN_EMAIL} can register as Super Admin.`, true);
+        return;
+      }
+      if (pass.length < 6) {
+        showAuthMsg("Enter a strong password (minimum 6 characters) above, then tap First-time Account Create.", true);
+        return;
+      }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "users", cred.user.uid), { role: "super_admin", email });
+        showAuthMsg("Super Admin account created! Opening dashboard...", false);
+      } catch (err) { showAuthMsg(err.message, true); }
+    });
+
+    el("forgotBtn").addEventListener("click", async () => {
+      const email = el("saEmail").value.trim();
+      if (!email) { showAuthMsg("Enter your email first.", true); return; }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthMsg("Password reset email sent! Check your Gmail inbox.", false);
+      } catch (err) { showAuthMsg(err.message, true); }
+    });
+
+    el("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (unsub) unsub();
+        el("authScreen").classList.remove("hidden");
+        el("saApp").classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      if (user.email.toLowerCase() !== SUPER_ADMIN_EMAIL.toLowerCase()) {
+        await signOut(auth);
+        showAuthMsg("Access denied. Only Super Admin can log in here.", true);
+        return;
+      }
+
+      try { await setDoc(doc(db, "users", user.uid), { role: "super_admin", email: user.email.toLowerCase() }, { merge: true }); } catch {}
+      el("saUserEmail").textContent = user.email;
+      el("authScreen").classList.add("hidden");
+      el("saApp").classList.remove("hidden");
+
+      if (unsub) unsub();
+      unsub = onSnapshot(collection(db, "hotels"), (snap) => {
+        hotels = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderHotels();
+      }, (err) => {
+        toast("Firestore error: " + err.message, true);
+      });
+      lucide.createIcons();
+    });
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>

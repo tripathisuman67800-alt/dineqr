@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Owner Panel — DineQR</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { background: #0b0f17; color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Auth Screen -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl">
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3">
+          <i data-lucide="store" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-white">Hotel Admin Login</h1>
+        <p class="text-xs text-slate-400 mt-1">Sign in with your registered email &amp; password</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-300 font-medium">Email</label>
+          <input id="loginEmail" type="email" required placeholder="owner@hotel.com" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-300 font-medium">Password</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <p id="authError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-2.5"></p>
+        <p id="authSuccess" class="hidden text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Sign In</button>
+      </form>
+
+      <div class="flex items-center justify-between text-xs pt-1">
+        <button id="forgotBtn" type="button" class="text-amber-400 hover:underline">Forgot Password?</button>
+        <button id="signupOwnerBtn" type="button" class="text-slate-300 hover:underline">First-time Owner Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard App -->
+  <div id="adminApp" class="hidden max-w-4xl mx-auto p-4 pb-20 space-y-5">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">Hotel Admin</span>
+          <span id="liveStatusPill" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">LIVE SYNC</span>
+        </div>
+        <h1 id="hdrHotelName" class="text-lg font-extrabold text-white mt-1">Loading...</h1>
+        <p id="hdrUserEmail" class="text-xs text-slate-400"></p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="superHotelSelect" class="hidden px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></select>
+        <a id="viewLiveMenuBtn" href="index.html" target="_blank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white inline-flex items-center gap-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i> Live Menu
+        </a>
+        <button id="logoutBtn" class="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300">Logout</button>
+      </div>
+    </header>
+
+    <!-- Blocked Warning -->
+    <div id="blockedAlert" class="hidden bg-red-500/15 border border-red-500/40 rounded-2xl p-4 text-xs text-red-200 flex items-center gap-3">
+      <i data-lucide="lock" class="w-5 h-5 text-red-400 shrink-0"></i>
+      <span>Your hotel QR is currently <strong>Blocked</strong> by Super Admin (pending subscription). Customers see a paused screen until unblocked.</span>
+    </div>
+
+    <!-- 4 Clickable KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <button data-kpi="all" class="kpi-card text-left bg-slate-900 hover:border-amber-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Total Dishes</p>
+        <p id="kpiTotal" class="text-2xl font-extrabold text-white mt-1">0</p>
+      </button>
+      <button data-kpi="available" class="kpi-card text-left bg-slate-900 hover:border-emerald-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Available Today</p>
+        <p id="kpiAvail" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+      </button>
+      <button data-kpi="out" class="kpi-card text-left bg-slate-900 hover:border-red-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Out of Stock</p>
+        <p id="kpiOut" class="text-2xl font-extrabold text-red-400 mt-1">0</p>
+      </button>
+      <button data-kpi="qr" class="kpi-card text-left bg-slate-900 hover:border-amber-400/50 border border-slate-800 rounded-2xl p-4 transition">
+        <p class="text-[11px] text-slate-400">Total QR Scans</p>
+        <p id="kpiScans" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+      </button>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto">
+      <button data-tab="menu" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">Menu Edit</button>
+      <button data-tab="settings" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">Hotel Settings</button>
+      <button data-tab="qr" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">QR Standee Studio</button>
+    </nav>
+
+    <!-- Tab 1: Menu Management -->
+    <section id="tab-menu" class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="adminSearch" type="search" placeholder="Search dishes..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <select id="stockFilter" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+          <option value="all">All Dishes</option>
+          <option value="available">Available Only</option>
+          <option value="out">Out of Stock Only</option>
+        </select>
+        <button id="addDishBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Dish
+        </button>
+      </div>
+      <div id="adminDishList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Tab 2: Hotel Settings -->
+    <section id="tab-settings" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h2 class="text-base font-bold text-white">Hotel Profile &amp; Links</h2>
+      <form id="settingsForm" class="grid sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="text-xs text-slate-400">Hotel Name</label>
+          <input id="setName" type="text" required class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">City / Location</label>
+          <input id="setCity" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs text-slate-400">Tagline</label>
+          <input id="setTagline" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Reception Phone (for Call button)</label>
+          <input id="setPhone" type="tel" placeholder="+91..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Google Review Link (Rate Us button)</label>
+          <input id="setReviewUrl" type="url" placeholder="https://g.page/r/..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs text-slate-400">Today's Special / Timing Banner</label>
+          <input id="setBanner" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Save Live Changes</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tab 3: QR Standee Studio -->
+    <section id="tab-qr" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h2 class="text-base font-bold text-white">Real Scannable Table QR Generator</h2>
+      <div class="grid sm:grid-cols-2 gap-4 items-center">
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-slate-400">Table / Room Number (Optional)</label>
+            <input id="qrTableInput" type="text" placeholder="e.g. 04 or Rooftop-1" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Live Customer QR Link</label>
+            <input id="qrUrlPreview" type="text" readonly class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-amber-300" />
+          </div>
+          <div class="flex gap-2">
+            <button id="copyUrlBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">Copy Link</button>
+            <button id="downloadQrBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Download QR PNG</button>
+          </div>
+        </div>
+        <div class="flex flex-col items-center justify-center bg-slate-950 border border-slate-800 rounded-2xl p-6">
+          <div id="studioQrBox" class="bg-white p-4 rounded-2xl"></div>
+          <p id="studioQrCaption" class="text-xs text-slate-300 font-semibold mt-3"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add/Edit Dish Modal -->
+  <div id="dishModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="dishModalTitle" class="text-base font-bold text-white">Edit Dish</h3>
+        <button id="closeDishModal" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="dishForm" class="space-y-3">
+        <input id="dfId" type="hidden" />
+        <div>
+          <label class="text-xs text-slate-400">Dish Name *</label>
+          <input id="dfName" type="text" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-slate-400">Category *</label>
+            <select id="dfCategory" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Type</label>
+            <select id="dfVeg" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+              <option value="veg">Pure Veg</option>
+              <option value="nonveg">Non-Veg</option>
+              <option value="both">Veg / Non-Veg</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-slate-400">Price (₹) *</label>
+            <input id="dfPrice" type="number" min="0" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Display Price (optional)</label>
+            <input id="dfPriceLabel" type="text" placeholder="e.g. ₹280 / ₹450" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Photo Preset</label>
+          <select id="dfImgPreset" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+            <option value="images/breakfast.jpg">Breakfast Spread</option>
+            <option value="images/snacks.jpg">Snacks &amp; Sandwiches</option>
+            <option value="images/soup.jpg">Soups &amp; Salads</option>
+            <option value="images/starter.jpg">Tandoori &amp; Starters</option>
+            <option value="images/oriental.jpg">Oriental &amp; Noodles</option>
+            <option value="images/gravy.jpg">Indian Gravies &amp; Dal</option>
+            <option value="images/bengali.jpg">Bangaliana Fish / Mutton</option>
+            <option value="images/biryani.jpg">Biryani &amp; Rice</option>
+            <option value="images/dessert.jpg">Desserts</option>
+            <option value="images/mocktail.jpg">Mocktails</option>
+            <option value="images/shake.jpg">Shakes &amp; Beverages</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Or Custom Image URL (optional)</label>
+          <input id="dfImgCustom" type="url" placeholder="https://..." class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Short Description</label>
+          <textarea id="dfDesc" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></textarea>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Recipe / Ingredients</label>
+          <textarea id="dfRecipe" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300">
+          <input id="dfBest" type="checkbox" class="rounded" /> Mark as Bestseller
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">Save Dish Live</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-xl"></div>
+
+  <script type="module">
+    import {
+      auth, db, SUPER_ADMIN_EMAIL, CATEGORIES,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged,
+      doc, getDoc, setDoc, updateDoc, collection, getDocs, onSnapshot, query, where, escHtml
+    } from "./firebase-init.js";
+
+    const el = (id) => document.getElementById(id);
+    const params = new URLSearchParams(window.location.search);
+    let currentHotelId = params.get("hotel") || "";
+    let currentHotel = null;
+    let unsubHotel = null;
+    let isSuper = false;
+    let currentUser = null;
+
+    // Populate category dropdown
+    el("dfCategory").innerHTML = CATEGORIES.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
+
+    function toast(msg, isError = false) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl ${isError ? "bg-red-500 text-white" : "bg-emerald-500 text-slate-950"}`;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function showAuthMsg(msg, isError = true) {
+      el("authError").classList.toggle("hidden", !isError);
+      el("authSuccess").classList.toggle("hidden", isError);
+      (isError ? el("authError") : el("authSuccess")).textContent = msg;
+    }
+
+    function switchTab(tab) {
+      ["menu", "settings", "qr"].forEach((t) => {
+        el(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = `tab-btn px-4 py-2 rounded-xl text-xs font-bold ${active ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800"}`;
+      });
+      if (tab === "qr") updateQrStudio();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".kpi-card").forEach((c) => {
+      c.addEventListener("click", () => {
+        const k = c.dataset.kpi;
+        if (k === "qr") { switchTab("qr"); return; }
+        switchTab("menu");
+        el("stockFilter").value = k;
+        renderAdminDishes();
+      });
+    });
+
+    function subscribeHotel(hid) {
+      if (unsubHotel) unsubHotel();
+      currentHotelId = hid;
+      unsubHotel = onSnapshot(doc(db, "hotels", hid), (snap) => {
+        if (!snap.exists()) { toast("Hotel not found in Firestore.", true); return; }
+        currentHotel = { id: snap.id, ...snap.data() };
+        renderDashboard();
+      });
+    }
+
+    function renderDashboard() {
+      const dishes = currentHotel.dishes || [];
+      const avail = dishes.filter((d) => d.available !== false).length;
+      const out = dishes.length - avail;
+
+      el("hdrHotelName").textContent = currentHotel.name;
+      el("viewLiveMenuBtn").href = `index.html?hotel=${encodeURIComponent(currentHotel.id)}`;
+      el("blockedAlert").classList.toggle("hidden", !currentHotel.isBlocked);
+
+      el("kpiTotal").textContent = dishes.length;
+      el("kpiAvail").textContent = avail;
+      el("kpiOut").textContent = out;
+      el("kpiScans").textContent = currentHotel.scans || 0;
+
+      // Settings fields
+      el("setName").value = currentHotel.name || "";
+      el("setCity").value = currentHotel.city || "";
+      el("setTagline").value = currentHotel.tagline || "";
+      el("setPhone").value = currentHotel.phone || "";
+      el("setReviewUrl").value = currentHotel.reviewUrl || "";
+      el("setBanner").value = currentHotel.specialBanner || "";
+
+      renderAdminDishes();
+      updateQrStudio();
+      lucide.createIcons();
+    }
+
+    function renderAdminDishes() {
+      const dishes = currentHotel?.dishes || [];
+      const q = el("adminSearch").value.trim().toLowerCase();
+      const sf = el("stockFilter").value;
+
+      const filtered = dishes.filter((d) => {
+        const isAvail = d.available !== false;
+        if (sf === "available" && !isAvail) return false;
+        if (sf === "out" && isAvail) return false;
+        if (q && !(`${d.name} ${d.category}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      el("adminDishList").innerHTML = filtered.map((d) => {
+        const isAvail = d.available !== false;
+        return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">
+          <img src="${escHtml(d.image || "images/gravy.jpg")}" loading="lazy" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-slate-800" />
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-white truncate">${escHtml(d.name)}</p>
+            <p class="text-[11px] text-slate-400 truncate">${escHtml(d.category)} • <span class="text-amber-400 font-semibold">${escHtml(d.priceLabel || ("₹" + d.price))}</span></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-toggle="${escHtml(d.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${isAvail ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-red-500/20 text-red-300 border border-red-500/30"}">
+              ${isAvail ? "In Stock" : "Out"}
+            </button>
+            <button data-edit="${escHtml(d.id)}" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button data-del="${escHtml(d.id)}" class="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>`;
+      }).join("") || '<p class="text-xs text-slate-400 text-center py-8">No dishes found.</p>';
+
+      el("adminDishList").querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => toggleDishStock(b.dataset.toggle)));
+      el("adminDishList").querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openDishModal(b.dataset.edit)));
+      el("adminDishList").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => deleteDish(b.dataset.del)));
+      lucide.createIcons();
+    }
+
+    async function toggleDishStock(dishId) {
+      const dishes = (currentHotel.dishes || []).map((d) => d.id === dishId ? { ...d, available: d.available === false ? true : false } : d);
+      try {
+        await updateDoc(doc(db, "hotels", currentHotelId), { dishes });
+        toast("Stock updated live!");
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function deleteDish(dishId) {
+      if (!confirm("Delete this dish from live menu?")) return;
+      const dishes = (currentHotel.dishes || []).filter((d) => d.id !== dishId);
+      try {
+        await updateDoc(doc(db, "hotels", currentHotelId), { dishes });
+        toast("Dish deleted live.");
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function openDishModal(dishId = null) {
+      const d = dishId ? (currentHotel.dishes || []).find((x) => x.id === dishId) : null;
+      el("dishModalTitle").textContent = d ? "Edit Dish" : "Add New Dish";
+      el("dfId").value = d ? d.id : "";
+      el("dfName").value = d ? d.name : "";
+      el("dfCategory").value = d && CATEGORIES.includes(d.category) ? d.category : CATEGORIES[0];
+      el("dfVeg").value = d ? d.vegType : "veg";
+      el("dfPrice").value = d ? d.price : "";
+      el("dfPriceLabel").value = d ? (d.priceLabel || "") : "";
+      el("dfImgPreset").value = d && d.image?.startsWith("images/") ? d.image : "images/gravy.jpg";
+      el("dfImgCustom").value = d && d.image?.startsWith("http") ? d.image : "";
+      el("dfDesc").value = d ? (d.desc || "") : "";
+      el("dfRecipe").value = d ? (d.recipe || "") : "";
+      el("dfBest").checked = !!(d && d.isBestseller);
+      el("dishModal").classList.remove("hidden");
+    }
+
+    el("addDishBtn").addEventListener("click", () => openDishModal(null));
+    el("closeDishModal").addEventListener("click", () => el("dishModal").classList.add("hidden"));
+    el("adminSearch").addEventListener("input", renderAdminDishes);
+    el("stockFilter").addEventListener("change", renderAdminDishes);
+
+    el("dishForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = el("dfId").value || ("d_" + Date.now());
+      const price = Number(el("dfPrice").value) || 0;
+      const priceLabel = el("dfPriceLabel").value.trim() || (price > 0 ? "₹" + price : "Actual (MRP)");
+      const image = el("dfImgCustom").value.trim() || el("dfImgPreset").value;
+
+      const existing = (currentHotel.dishes || []).find((x) => x.id === id);
+      const dishObj = {
+        ...(existing || { available: true, prep: "15–20 mins", spice: "Medium", pair: "Chef Choice" }),
+        id,
+        name: el("dfName").value.trim(),
+        category: el("dfCategory").value,
+        vegType: el("dfVeg").value,
+        price,
+        priceLabel,
+        image,
+        desc: el("dfDesc").value.trim(),
+        recipe: el("dfRecipe").value.trim(),
+        isBestseller: el("dfBest").checked
+      };
+
+      const dishes = existing
+        ? currentHotel.dishes.map((x) => x.id === id ? dishObj : x)
+        : [dishObj, ...(currentHotel.dishes || [])];
+
+      try {
+        await updateDoc(doc(db, "hotels", currentHotelId), { dishes });
+        el("dishModal").classList.add("hidden");
+        toast("Dish saved live!");
+      } catch (err) { toast(err.message, true); }
+    });
+
+    el("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await updateDoc(doc(db, "hotels", currentHotelId), {
+          name: el("setName").value.trim(),
+          city: el("setCity").value.trim(),
+          tagline: el("setTagline").value.trim(),
+          phone: el("setPhone").value.trim(),
+          reviewUrl: el("setReviewUrl").value.trim(),
+          specialBanner: el("setBanner").value.trim()
+        });
+        toast("Hotel settings updated live!");
+      } catch (err) { toast(err.message, true); }
+    });
+
+    function updateQrStudio() {
+      if (!currentHotel) return;
+      const base = window.location.origin + window.location.pathname.replace(/admin\.html$/, "index.html");
+      const tbl = el("qrTableInput").value.trim();
+      const url = `${base}?hotel=${encodeURIComponent(currentHotel.id)}${tbl ? "&table=" + encodeURIComponent(tbl) : ""}`;
+      el("qrUrlPreview").value = url;
+      el("studioQrBox").innerHTML = "";
+      new QRCode(el("studioQrBox"), { text: url, width: 190, height: 190, colorDark: "#0b0f17", colorLight: "#ffffff" });
+      el("studioQrCaption").textContent = `${currentHotel.name}${tbl ? " • Table " + tbl : ""}`;
+    }
+
+    el("qrTableInput").addEventListener("input", updateQrStudio);
+    el("copyUrlBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(el("qrUrlPreview").value);
+      toast("QR Link copied!");
+    });
+    el("downloadQrBtn").addEventListener("click", () => {
+      const canvas = el("studioQrBox").querySelector("canvas");
+      if (!canvas) return;
+      const a = document.createElement("a");
+      a.download = `${currentHotel.id}_qr.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    // Auth Logic
+    el("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, el("loginEmail").value.trim(), el("loginPassword").value);
+      } catch (err) { showAuthMsg(err.message, true); }
+    });
+
+    el("forgotBtn").addEventListener("click", async () => {
+      const email = el("loginEmail").value.trim();
+      if (!email) { showAuthMsg("Enter your email above first, then tap Forgot Password.", true); return; }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthMsg("Password reset email sent! Check your inbox.", false);
+      } catch (err) { showAuthMsg(err.message, true); }
+    });
+
+    el("signupOwnerBtn").addEventListener("click", async () => {
+      const email = el("loginEmail").value.trim();
+      const pass = el("loginPassword").value;
+      if (!email || pass.length < 6) { showAuthMsg("Enter your registered owner email and a password (min 6 chars).", true); return; }
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showAuthMsg("Owner account created! Signing you in...", false);
+      } catch (err) { showAuthMsg(err.message, true); }
+    });
+
+    el("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (!user) {
+        if (unsubHotel) unsubHotel();
+        el("authScreen").classList.remove("hidden");
+        el("adminApp").classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      el("hdrUserEmail").textContent = user.email;
+      isSuper = user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+
+      if (isSuper) {
+        const snap = await getDocs(collection(db, "hotels"));
+        const list = snap.docs.map((d) => ({ id: d.id, name: d.data().name || d.id }));
+        if (list.length === 0) {
+          showAuthMsg("No hotels in Firestore yet. Open superadmin.html and click 'Seed Initial Data' first.", true);
+          return;
+        }
+        el("superHotelSelect").classList.remove("hidden");
+        el("superHotelSelect").innerHTML = list.map((h) => `<option value="${escHtml(h.id)}">${escHtml(h.name)}</option>`).join("");
+        const chosen = list.some((h) => h.id === currentHotelId) ? currentHotelId : list[0].id;
+        el("superHotelSelect").value = chosen;
+        el("superHotelSelect").onchange = () => subscribeHotel(el("superHotelSelect").value);
+
+        el("authScreen").classList.add("hidden");
+        el("adminApp").classList.remove("hidden");
+        subscribeHotel(chosen);
+        return;
+      }
+
+      // Regular Hotel Owner: match by users/{uid} or hotels.ownerEmail
+      let assignedHotelId = "";
+      const uSnap = await getDoc(doc(db, "users", user.uid));
+      if (uSnap.exists() && uSnap.data().hotelId) {
+        assignedHotelId = uSnap.data().hotelId;
+      } else {
+        const q = query(collection(db, "hotels"), where("ownerEmail", "==", user.email.toLowerCase()));
+        const hSnap = await getDocs(q);
+        if (!hSnap.empty) {
+          assignedHotelId = hSnap.docs[0].id;
+          try { await setDoc(doc(db, "users", user.uid), { role: "hotel_admin", hotelId: assignedHotelId, email: user.email.toLowerCase() }); } catch {}
+        }
+      }
+
+      if (!assignedHotelId) {
+        await signOut(auth);
+        showAuthMsg("This email is not assigned to any hotel yet. Ask Super Admin to assign your email.", true);
+        return;
+      }
+
+      el("authScreen").classList.add("hidden");
+      el("adminApp").classList.remove("hidden");
+      subscribeHotel(assignedHotelId);
+    });
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
